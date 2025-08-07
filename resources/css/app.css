@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+:root {
+  --color-pink: #ff2d87;
+  --color-pink-dark: #d7266b;
+  --color-black: #18181b;
+  --color-black-light: #232326;
+  --color-white: #fff;
+}
+
+.bg-main {
+  background: var(--color-black);
+}
+.bg-main-light {
+  background: var(--color-black-light);
+}
+.text-main {
+  color: var(--color-black);
+}
+.text-pink {
+  color: var(--color-pink);
+}
+.bg-pink {
+  background: var(--color-pink);
+}
+.bg-pink-dark {
+  background: var(--color-pink-dark);
+}
+.text-white {
+  color: var(--color-white);
+}
+
+.btn-pink {
+  background: var(--color-pink);
+  color: var(--color-white);
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.btn-pink:hover {
+  background: var(--color-pink-dark);
+}
+
+.card-pink {
+  background: var(--color-black-light);
+  color: var(--color-white);
+  border: 1px solid var(--color-pink);
+  border-radius: 1rem;
+}
+
+.shadow-large {
+  box-shadow: 0 10px 25px -3px rgba(0,0,0,0.3), 0 4px 6px -2px rgba(0,0,0,0.15);
+}
+
+/* Fix overlapping: add margin to bottom of preview/export */
+.resume-preview-section {
+  margin-bottom: 2rem;
+  z-index: 10;
+  position: relative;
+}
+
+/* Custom gradients for hero/header */
+.gradient-primary {
+  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-black) 100%);
+}
+.gradient-accent {
+  background: linear-gradient(135deg, #fff 0%, #f3f4f6 100%);
+}
+.gradient-hero {
+  background: linear-gradient(135deg, var(--color-black) 0%, var(--color-black-light) 100%);
+}
