@@ -15,6 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased">
+    @includeIf('job.layout.header')
     <div id="app">
         @yield('content')
     </div>

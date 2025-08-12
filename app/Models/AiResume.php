@@ -10,10 +10,10 @@ class AiResume extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 
-        'full_name', 
-        'email', 
-        'phone', 
+        'user_id',
+        'full_name',
+        'email',
+        'phone',
         'address',
         'website',
         'linkedin',
@@ -77,6 +77,6 @@ class AiResume extends Model
      */
     public function getPdfUrlAttribute()
     {
-        return $this->hasPdfGenerated() ? asset($this->pdf_path) : null;
+        return $this->pdf_path ? asset('storage/' . $this->pdf_path) : null;
     }
 }

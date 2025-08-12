@@ -6,6 +6,10 @@
   --color-black: #18181b;
   --color-black-light: #232326;
   --color-white: #fff;
+  --background: #ffffff;
+  --foreground: #0f172a; /* slate-900 */
+  --muted-foreground: #6b7280; /* gray-500 */
+  --border-color: #e5e7eb; /* gray-200 */
 }
 
 .bg-main {
@@ -29,6 +33,21 @@
 .text-white {
   color: var(--color-white);
 }
+
+/* Shadcn-like tokens used by the React app, mapped to our palette */
+.bg-background { background-color: var(--background); }
+.text-foreground { color: var(--foreground); }
+.text-muted-foreground { color: var(--muted-foreground); }
+.bg-popover { background-color: #ffffff; }
+.border { border-color: var(--border-color); }
+
+.text-primary { color: var(--color-pink); }
+.bg-primary { background-color: var(--color-pink); }
+.bg-primary:hover { background-color: var(--color-pink-dark); }
+.text-primary-foreground { color: #ffffff; }
+
+/* Lightweight badge chip */
+.chip { @apply inline-flex items-center gap-1 text-xs px-2 py-1 rounded border; }
 
 .btn-pink {
   background: var(--color-pink);
@@ -69,3 +88,15 @@
 .gradient-hero {
   background: linear-gradient(135deg, var(--color-black) 0%, var(--color-black-light) 100%);
 }
+
+/* Inputs with soft, rounded look matching screenshots */
+.input-rounded {
+  @apply flex h-11 w-full rounded-full border bg-white px-5 text-sm shadow-sm;
+  border-color: var(--border-color);
+}
+.input-rounded:focus-visible { @apply outline-none ring-2 ring-offset-2; box-shadow: none; }
+.ring-primary { box-shadow: 0 0 0 2px var(--color-pink) inset; }
+
+/* Suggestion panel */
+.suggestion-panel { @apply w-full rounded-2xl border bg-white shadow-lg overflow-hidden; border-color: var(--border-color); }
+.suggestion-item { @apply w-full text-left px-4 py-3 hover:bg-gray-50; }

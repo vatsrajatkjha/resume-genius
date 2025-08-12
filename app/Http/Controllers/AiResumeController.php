@@ -20,23 +20,44 @@ class AiResumeController extends Controller
         $this->aiResumeService = $aiResumeService;
     }
 
-    public function index(Request $request = null)
+    public function home(Request $request)
     {
-        $user = \App\Models\User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => bcrypt('password')]
-        );
-        Auth::login($user);
+        try {
+            $user = Auth::user() ?? \App\Models\User::firstOrCreate(
+                ['email' => 'test@example.com'],
+                ['name' => 'Test User', 'password' => bcrypt('password')]
+            );
 
-        // Get all resumes for the user
-        $resumes = AiResume::where('user_id', $user->id)->with('workExperiences')->get();
+            if (!Auth::check()) {
+                Auth::login($user);
+            }
 
-        // If AJAX/API request, return JSON
-        if ($request && $request->wantsJson()) {
-            return response()->json(['resumes' => $resumes]);
+            $resumes = AiResume::where('user_id', $user->id)->with('workExperiences')->get();
+            return view('resume.builder', compact('resumes'));
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['message' => 'Error loading resumes: ' . $e->getMessage()]);
         }
+    }
+    public function index(Request $request)
+    {
+        try {
+            $user = Auth::user() ?? \App\Models\User::firstOrCreate(
+                ['email' => 'test@example.com'],
+                ['name' => 'Test User', 'password' => bcrypt('password')]
+            );
 
-        return view('resume.builder', compact('resumes'));
+            if (!Auth::check()) {
+                Auth::login($user);
+            }
+
+            $resumes = AiResume::where('user_id', $user->id)->with('workExperiences')->get();
+            return response()->json(['success' => true, 'resumes' => $resumes]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error loading resumes: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function show(AiResume $resume)
@@ -116,36 +137,55 @@ class AiResumeController extends Controller
             'experience_level' => 'nullable|string|in:Entry,Mid,Senior,Executive'
         ]);
 
-        $summary = $this->aiResumeService->generateSummary(
-            $request->experiences,
-            $request->target_role ?? '',
-            $request->experience_level ?? 'Entry'
-        );
+        try {
+            $summary = $this->aiResumeService->generateSummary(
+                $request->experiences,
+                $request->target_role ?? '',
+                $request->experience_level ?? 'Entry'
+            );
 
-        return response()->json(['summary' => $summary]);
+            return response()->json([
+                'success' => true,
+                'summary' => $summary
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error generating summary: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function improveDescription(Request $request)
     {
         $request->validate([
-            'job_title' => 'required|string',
-            'description' => 'required|string',
+            'job_title' => 'required|string|min:3', // Ensure minimum length
+            'description' => 'required|string|min:20',
             'target_role' => 'nullable|string',
             'company' => 'nullable|string',
             'achievements' => 'nullable|array'
         ]);
 
-        $improvedText = $this->aiResumeService->improveDescription(
-            $request->job_title,
-            $request->description,
-            $request->target_role ?? '',
-            $request->company ?? '',
-            $request->achievements ?? []
-        );
+        try {
+            $improvedText = $this->aiResumeService->improveDescription(
+                $request->job_title,
+                $request->description,
+                $request->target_role ?? '',
+                $request->company ?? '',
+                $request->achievements ?? []
+            );
 
-        return response()->json(['description' => $improvedText]);
+            return response()->json([
+                'success' => true,
+                'description' => $improvedText
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error improving description: ' . $e->getMessage()
+            ], 500);
+        }
     }
-
     public function generateSkills(Request $request)
     {
         $request->validate([
@@ -154,13 +194,23 @@ class AiResumeController extends Controller
             'experience_level' => 'nullable|string|in:Entry,Mid,Senior,Executive'
         ]);
 
-        $skills = $this->aiResumeService->generateSkills(
-            $request->experiences,
-            $request->target_role ?? '',
-            $request->experience_level ?? 'Entry'
-        );
+        try {
+            $skills = $this->aiResumeService->generateSkills(
+                $request->experiences,
+                $request->target_role ?? '',
+                $request->experience_level ?? 'Entry'
+            );
 
-        return response()->json(['skills' => $skills]);
+            return response()->json([
+                'success' => true,
+                'skills' => $skills
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error generating skills: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function generateKeywords(Request $request)
@@ -184,9 +234,19 @@ class AiResumeController extends Controller
             'resume_data' => 'required|array'
         ]);
 
-        $analysis = $this->aiResumeService->analyzeResume($request->resume_data);
+        try {
+            $analysis = $this->aiResumeService->analyzeResume($request->resume_data);
 
-        return response()->json(['analysis' => $analysis]);
+            return response()->json([
+                'success' => true,
+                'analysis' => $analysis
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error analyzing resume: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function generateCompleteResume(Request $request)
@@ -269,14 +329,9 @@ class AiResumeController extends Controller
     public function generatePdf(AiResume $resume)
     {
         try {
-            // Load the resume with relationships
             $resume->load('workExperiences');
-
-            // Generate PDF using a service (you'll need to implement this)
             $pdfService = new \App\Services\PdfService();
             $pdfPath = $pdfService->generateResumePdf($resume);
-
-            // Update resume with PDF path
             $resume->update(['pdf_path' => $pdfPath]);
 
             return response()->json([
@@ -284,7 +339,6 @@ class AiResumeController extends Controller
                 'pdf_url' => $resume->pdf_url,
                 'message' => 'PDF generated successfully!'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -292,7 +346,6 @@ class AiResumeController extends Controller
             ], 500);
         }
     }
-
     public function downloadPdf(AiResume $resume)
     {
         if (!$resume->hasPdfGenerated()) {
@@ -303,7 +356,7 @@ class AiResumeController extends Controller
         }
 
         $filePath = public_path($resume->pdf_path);
-        
+
         return response()->download($filePath, $resume->full_name . '_Resume.pdf');
     }
 
